@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+output/
+*.egg-info/
+.uv-cache/
+.python-runtime/
+.verification/
+.coverage
+.hypothesis/
