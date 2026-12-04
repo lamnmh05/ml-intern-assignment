@@ -1,0 +1,12 @@
+services:
+  stream:
+    build: .
+    init: true
+    environment:
+      STREAM_INPUT: ${STREAM_INPUT:-stream_sessions.csv}
+      STREAM_MODEL: ${STREAM_MODEL:-models/suspicious_sessions.joblib}
+      STREAM_OUTPUT_DIR: ${STREAM_OUTPUT_DIR:-output/stream}
+      STREAM_RATE: ${STREAM_RATE:-100}
+      STREAM_QUEUE_SIZE: ${STREAM_QUEUE_SIZE:-128}
+    volumes:
+      - ./output:/app/output

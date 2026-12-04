@@ -1,0 +1,13 @@
+.git
+.kiro
+.venv
+.python-runtime
+.uv-cache
+.verification
+.pytest_cache
+.hypothesis
+.coverage
+output
+**/__pycache__
+**/*.pyc
+*.egg-info
