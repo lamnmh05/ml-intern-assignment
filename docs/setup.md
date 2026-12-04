@@ -1,10 +1,10 @@
-# One-time prerequisites
+# Prerequisite setup
 
-Choose one platform below, then return to the README quickstart. These commands install system tools and can require administrator access. No credentials or application services need configuration.
+Install the tools for one route below, then follow [How to run](../README.md#how-to-run). Installation may require administrator access. Docker runs the application without host Python; the native route requires Python 3.11 with `venv`/pip. No broker, database or credentials are needed for this demo.
 
 ## Windows PowerShell
 
-Install Git, GNU Make and Docker Desktop with Windows Package Manager:
+Install Git and GNU Make, plus Docker Desktop for the Docker route:
 
 ```powershell
 winget install --exact --id Git.Git
@@ -12,30 +12,32 @@ winget install --exact --id GnuWin32.Make
 winget install --exact --id Docker.DockerDesktop
 ```
 
-Open a new PowerShell window. If Make is not already on PATH, add its standard installation directory for this shell:
+Open a new PowerShell window. If Make is missing from PATH, add its default installation directory for this session:
 
 ```powershell
 $env:Path += ";${env:ProgramFiles(x86)}\GnuWin32\bin"
-Start-Process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe" -WindowStyle Hidden
 git --version
 make --version
+```
+
+**Manual step:** launch Docker Desktop from the Start menu, complete its initial setup and select the WSL 2/Linux-container backend. Enable required virtualization/WSL components and restart if prompted; follow [Docker's Windows instructions](https://docs.docker.com/desktop/setup/install/windows-install/) for your system. Once Docker is running, check:
+
+```powershell
 docker info
 docker compose version
 ```
 
-**Manual step:** finish Docker Desktop's initial setup, enable its WSL 2/Linux-container backend, and restart Windows if requested. Virtualization/WSL requirements depend on your Windows installation; see [Docker's Windows installation instructions](https://docs.docker.com/desktop/setup/install/windows-install/). Wait until `docker info` succeeds before running Make targets. Git Bash alone does not install GNU Make.
-
-For the native route, install Python 3.11 instead of Docker, then open a new shell and run these from the cloned repository:
+For the **native route**, install Python instead of Docker Desktop:
 
 ```powershell
 winget install --exact --id Python.Python.3.11
-py -3.11 --version
-make install PYTHON="py -3.11"
 ```
 
-## Debian 12, fresh Docker installation
+Open a new shell, confirm `py -3.11 --version`, then follow the README using `make install PYTHON="py -3.11"`. Git Bash alone does not provide GNU Make.
 
-Install Git/Make and Docker's repository/packages, following the [official Debian installation method](https://docs.docker.com/engine/install/debian/):
+## Debian 12: Docker route
+
+For a fresh Docker installation, install Git/Make and Docker's packages using its [official Debian repository](https://docs.docker.com/engine/install/debian/):
 
 ```sh
 sudo apt-get update
@@ -50,4 +52,15 @@ sudo systemctl start docker
 sudo usermod -aG docker "$USER"
 ```
 
-Log out and back in to apply group membership, then run `docker info` and `docker compose version`. These are Debian 12 instructions, not commands for every Linux distribution. For Ubuntu or an existing Docker installation, follow its matching official installation page instead of mixing repositories. System prerequisite installation was not replayed on this workstation; the application itself was verified in the environments recorded in `verification.md`.
+**Manual step:** log out and back in to apply group membership, then check:
+
+```sh
+git --version
+make --version
+docker info
+docker compose version
+```
+
+These commands target Debian 12. For another distribution or an existing Docker installation, use the matching official installation guide rather than mixing package repositories.
+
+System-tool installation was not replayed during application verification. See the [verification record](verification.md) for the environments and checks actually recorded.
