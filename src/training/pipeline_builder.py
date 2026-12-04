@@ -24,7 +24,7 @@ def numeric_pipeline(parser=None):
                              ('scale', StandardScaler())])
 
 
-def build_pipeline(noise_columns_exclude=None, seed=42):
+def build_pipeline(noise_columns_exclude: list[str] | None = None, seed: int = 42) -> Pipeline:
     """Build an unfitted pipeline; None excludes all noise, [] keeps all noise."""
     excluded = set(NOISE if noise_columns_exclude is None else noise_columns_exclude)
     branches = [(name, numeric_pipeline(parser), [column]) for name, parser, column in zip(

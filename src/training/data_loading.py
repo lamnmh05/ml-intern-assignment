@@ -6,13 +6,14 @@ import pandas as pd
 from .pipeline_builder import RAW, NUMERIC, CATEGORICAL, NOISE
 
 
-def load_training_data(data_path='.'):
+def load_training_data(data_path: str | Path = '.') -> pd.DataFrame:
     """Load the labelled CSV, validate its schema, and log missingness."""
     path = Path(data_path)
     if path.is_dir():
         path = path / 'sessions_train.csv'
     if not path.is_file():
         raise FileNotFoundError(f'Training CSV not found: {path}')
+    logging.info('Loading training CSV: %s', path)
     df = pd.read_csv(path)
     required = RAW + NUMERIC + CATEGORICAL + NOISE + ['session_id', 'account_id', 'label']
     missing = set(required) - set(df.columns)

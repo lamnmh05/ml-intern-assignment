@@ -9,14 +9,14 @@ class ParserTransformer(BaseEstimator, TransformerMixin):
     """Turn one raw column into a stable, named numeric matrix."""
     parser = None
 
-    def fit(self, X, y=None):
+    def fit(self, X: pd.DataFrame | np.ndarray, y=None) -> 'ParserTransformer':
         return self
 
-    def transform(self, X):
+    def transform(self, X: pd.DataFrame | np.ndarray) -> np.ndarray:
         values = X.iloc[:, 0] if isinstance(X, pd.DataFrame) else pd.Series(np.asarray(X).reshape(-1))
         return pd.json_normalize(values.apply(self.parser).tolist()).to_numpy(dtype=float)
 
-    def get_feature_names_out(self, input_features=None):
+    def get_feature_names_out(self, input_features=None) -> np.ndarray:
         return np.asarray(list(self.parser(None)), dtype=object)
 
 
