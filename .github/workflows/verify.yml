@@ -16,15 +16,18 @@ jobs:
         include:
           - os: ubuntu-latest
             python: .venv/bin/python
+            python-version: '3.11.15'
           - os: windows-latest
             python: .venv/Scripts/python.exe
+            # setup-python has no Windows build for security-only 3.11.15.
+            python-version: '3.11.9'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11.15'
+          python-version: ${{ matrix.python-version }}
           cache: pip
       - run: python -m src.check_runtime
       - run: python -m venv .venv

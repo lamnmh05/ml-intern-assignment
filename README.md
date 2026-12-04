@@ -43,7 +43,7 @@ The verifier replays at full speed and checks all 4,430 IDs in order, finite sco
 
 ### Native Python alternative
 
-Prerequisites: Git, GNU Make and Python **3.11** with `venv`/pip. Built and tested with 3.11.15; runtime guards reject other minor versions. Run from the repository root after cloning:
+Prerequisites: Git, GNU Make and Python **3.11** with `venv`/pip. The model was built with 3.11.15; runtime guards reject other minor versions. Native CI pins Windows to 3.11.9 because `actions/setup-python` does not publish a Windows 3.11.15 build; Ubuntu and Docker retain 3.11.15. The model's pinned library versions are identical on both. Run from the repository root after cloning:
 
 ```sh
 make install PYTHON=python3.11

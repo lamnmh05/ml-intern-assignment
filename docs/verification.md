@@ -74,4 +74,14 @@ The final Dockerfile creates an isolated virtualenv before installation; native 
 
 ## CI and limits
 
-The workflow defines native Ubuntu/Windows and Docker jobs, each exercising the committed artifact. It has not been run remotely in this session because the commits have not been pushed. OS prerequisite installers were not executed; `setup.md` documents those steps separately. No second physical machine or macOS test is claimed.
+The first [GitHub Actions run](https://github.com/lamnmh05/ml-intern-assignment/actions/runs/47412625335) passed the native Ubuntu and Docker jobs. The Windows job failed before tests, in `actions/setup-python`, because version `3.11.15` is not available for Windows in the action's distribution catalog. The earlier local Windows 3.11.15 checks used a separately installed interpreter and therefore did not exercise this CI bootstrap step.
+
+The workflow now pins runtime versions per platform: Ubuntu 3.11.15 and Windows 3.11.9. Both entries were checked against the official [actions/python-versions manifest](https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json), including a Windows x64 download for 3.11.9. Docker remains pinned to 3.11.15. Library pins and model bytes are unchanged; the supported runtime contract remains Python 3.11.
+
+Follow-up checks used portable CPython **3.11.9 on Windows x64** with a newly created virtualenv and the existing pinned requirements. The official action distribution archive was also downloaded to verify its availability; the local application checks used the portable interpreter, not the GitHub-hosted bootstrap action itself.
+
+- Runtime guard, dependency installation and `pip check`: passed.
+- `python -m pytest tests/ -q --cov=src --cov-report=term-missing`: **135 passed, 1 POSIX-only skip**, 87% aggregate coverage, 33.64 s.
+- `python -m src.streaming.verify --output-dir output/ci-fix-win3119`: **4,430 scored, 8 degraded, 0 rejected**; batch parity and unchanged artifact hash verified.
+
+OS prerequisite installers were not executed; `setup.md` documents those steps separately. No second physical machine or macOS test is claimed. The corrected workflow needs a new remote run after the fix is pushed; success of that run is not assumed from local checks.
