@@ -85,3 +85,27 @@ Follow-up checks used portable CPython **3.11.9 on Windows x64** with a newly cr
 - `python -m src.streaming.verify --output-dir output/ci-fix-win3119`: **4,430 scored, 8 degraded, 0 rejected**; batch parity and unchanged artifact hash verified.
 
 OS prerequisite installers were not executed; `setup.md` documents those steps separately. No second physical machine or macOS test is claimed. The corrected workflow needs a new remote run after the fix is pushed; success of that run is not assumed from local checks.
+
+## Dataset directory migration
+
+Implementation revision `439fef8` moves the two input CSVs into `data/`. Earlier sections above record checks against earlier revisions and retain their original context. The migration changes only file locations and default input paths, not data, learned features, dependency pins or the fitted artifact.
+
+Hashes before/after the move and in a fresh local Windows clone matched:
+
+| File | SHA-256 |
+|---|---|
+| `data/sessions_train.csv` | `2cb1b464d706010b75d61e134142b4140bd9797a2f221c13231a9257a070d853` |
+| `data/stream_sessions.csv` | `3174f7b50fad612fbb3a52da7bb48f5746154d9fd6e123631cda5b2e6f221483` |
+| `models/suspicious_sessions.joblib` | `931ea1bf5fbc1ca5e91f9dab822b3da1f955969edad7ef3870f1053fb3afd604` |
+| `models/suspicious_sessions.metadata.json` | `90c1a0299fe8c5ff80e4fd3ad71ae3031d76ac8e66e7a5a9887a8bff46648358` |
+
+A separate clone of that revision contains neither CSV at its root. Native checks used the existing pinned Windows Python 3.11.9 virtualenv selected via Make's `VENV_PYTHON` override; source, data and model were read from the new clone. Docker built from the same clone, copying the CSVs into `/app/data/`.
+
+- Default `load_training_data()` loaded **15,368 rows / 25 columns** on native and Docker. The native result matched an explicit `data/sessions_train.csv` override. Both the clone and container had no CSV copies at their roots. No full-data retraining was performed.
+- `make test`: **135 passed, 1 POSIX-only skip**, on Windows Python 3.11.9.
+- `make docker-test`: **136 passed**, including the subprocess SIGINT test, on Linux Python 3.11.15.
+- `make docker-verify`: default `data/stream_sessions.csv` produced **4,430 scored, 8 degraded, 0 rejected**, with source-order/batch parity and an unchanged model hash.
+- `make verify-stream` on Windows Python 3.11.9 passed the same checks using the default `data/stream_sessions.csv`; its summary recorded that new path and exit code 0.
+- Existing tests using temporary CSV paths and CLI/environment overrides passed. A tracked-file search found no remaining runtime dependency on either CSV at the repository root; the loader's filename suffix, temporary fixtures and original assignment text remain intentional.
+
+Makefile commands and CI runtime versions remain unchanged. Explicit overrides still take precedence: an existing `DATA_PATH=.` or `STREAM_INPUT=stream_sessions.csv` must be updated or unset; there is no fallback to root copies.
