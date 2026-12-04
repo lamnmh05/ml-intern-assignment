@@ -2,10 +2,13 @@ FROM python:3.11.15-slim-bookworm@sha256:d29f48a31a8b408ed19272ca1e7b10ebae13b24
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    VIRTUAL_ENV=/opt/venv \
+    PATH="/opt/venv/bin:${PATH}"
 WORKDIR /app
 COPY requirements.txt ./
-RUN python -m pip install --no-cache-dir -r requirements.txt && python -m pip check
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python -m venv /opt/venv && python -m pip install -r requirements.txt && python -m pip check
 COPY src ./src
 COPY tests ./tests
 COPY models ./models
