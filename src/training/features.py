@@ -88,7 +88,7 @@ def parse_permissions(perm_str: Union[str, None]) -> Dict[str, Union[int, float]
         >>> parse_permissions(";;;")
         {'permission_count': nan, 'has_camera': nan, ...}
     """
-    if pd.isna(perm_str) or not isinstance(perm_str, str):
+    if not isinstance(perm_str, str):
         return _null_permission_features()
 
     try:
@@ -192,11 +192,13 @@ def parse_event_ts(ts_str: Union[str, None]) -> Dict[str, Union[int, float]]:
         >>> parse_event_ts(None)
         {'hour_of_day': nan, 'day_of_week': nan, ...}
     """
-    if pd.isna(ts_str) or not isinstance(ts_str, str):
+    if not isinstance(ts_str, str):
         return _null_ts_features()
 
     try:
         dt = pd.to_datetime(ts_str, utc=True)
+        if pd.isna(dt):
+            return _null_ts_features()
         epoch = pd.Timestamp('1970-01-01', tz='UTC')
         days_since_epoch = (dt - epoch).days
 
@@ -268,7 +270,7 @@ def parse_sensor_payload(payload_str: Union[str, None]) -> Dict[str, Union[int, 
         >>> parse_sensor_payload(None)
         {'sensor_count': nan, 'mean_of_means': nan, ...}
     """
-    if pd.isna(payload_str) or not isinstance(payload_str, str):
+    if not isinstance(payload_str, str):
         return _null_sensor_features()
 
     try:
@@ -289,7 +291,8 @@ def parse_sensor_payload(payload_str: Union[str, None]) -> Dict[str, Union[int, 
                 if 'mean' in sensor_data:
                     try:
                         mean_val = float(sensor_data['mean'])
-                        means.append(mean_val)
+                        if np.isfinite(mean_val):
+                            means.append(mean_val)
                     except (ValueError, TypeError):
                         pass
                 
@@ -297,15 +300,17 @@ def parse_sensor_payload(payload_str: Union[str, None]) -> Dict[str, Union[int, 
                 if 'std' in sensor_data:
                     try:
                         std_val = float(sensor_data['std'])
-                        stds.append(std_val)
+                        if np.isfinite(std_val) and std_val >= 0:
+                            stds.append(std_val)
                     except (ValueError, TypeError):
                         pass
                 elif 'var' in sensor_data:
                     # If variance present but not std, convert variance to std
                     try:
                         var_val = float(sensor_data['var'])
-                        std_val = float(np.sqrt(var_val))
-                        stds.append(std_val)
+                        std_val = float(np.sqrt(var_val)) if var_val >= 0 else np.nan
+                        if np.isfinite(std_val) and std_val >= 0:
+                            stds.append(std_val)
                     except (ValueError, TypeError):
                         pass
 
@@ -315,7 +320,7 @@ def parse_sensor_payload(payload_str: Union[str, None]) -> Dict[str, Union[int, 
         means_arr = np.array(means)
         stds_arr = np.array(stds)
 
-        return {
+        result = {
             'sensor_count': len(sensors_present),
             'mean_of_means': float(np.mean(means_arr)),
             'mean_of_stds': float(np.mean(stds_arr)),
@@ -327,7 +332,8 @@ def parse_sensor_payload(payload_str: Union[str, None]) -> Dict[str, Union[int, 
             'has_gps': 1 if 'gps' in sensors_present else 0,
             'has_compass': 1 if any(s in sensors_present for s in ('compass', 'mag')) else 0,
         }
-    except (json.JSONDecodeError, ValueError, TypeError, AttributeError):
+        return {key: value if np.isfinite(value) else np.nan for key, value in result.items()}
+    except Exception:
         # Catch JSON parsing errors, invalid numeric conversions, etc.
         return _null_sensor_features()
 
@@ -387,7 +393,7 @@ def parse_client_ua(ua_str: Union[str, None]) -> Dict[str, int]:
         >>> parse_client_ua(None)
         {'app_version_major': -1, 'app_version_minor': -1, 'build_channel_code': -1, 'os_family_code': -1}
     """
-    if pd.isna(ua_str) or not isinstance(ua_str, str):
+    if not isinstance(ua_str, str):
         return _null_ua_features()
 
     try:
@@ -400,6 +406,9 @@ def parse_client_ua(ua_str: Union[str, None]) -> Dict[str, int]:
             minor = int(version_match.group(2))
         else:
             major, minor = -1, -1
+            major_match = re.search(r'GCAPP[ /v-]*(\d+)\b', ua_str, re.IGNORECASE)
+            if major_match:
+                major = int(major_match.group(1))
 
         # Extract build channel (stable/beta/dev)
         build_channel = -1  # unknown
@@ -407,7 +416,7 @@ def parse_client_ua(ua_str: Union[str, None]) -> Dict[str, int]:
             build_channel = 0
         elif 'BETA' in ua_upper:
             build_channel = 1
-        elif 'DEV' in ua_upper or 'DEBUG' in ua_upper:
+        elif 'DEV' in ua_upper or 'DEBUG' in ua_upper or 'INTERNAL' in ua_upper:
             build_channel = 2
 
         # Extract OS family
