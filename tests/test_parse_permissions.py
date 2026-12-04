@@ -119,7 +119,7 @@ def test_parse_permissions_never_raises():
 
 if __name__ == '__main__':
     # Quick manual test with actual data
-    df = pd.read_csv('sessions_train.csv', nrows=5)
+    df = pd.read_csv('data/sessions_train.csv', nrows=5)
     
     print("Testing parse_permissions with actual data:")
     for idx, perm_str in enumerate(df['granted_permissions'].head(5)):

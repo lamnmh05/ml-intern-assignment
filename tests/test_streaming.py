@@ -22,7 +22,7 @@ MODEL = Path('models/suspicious_sessions.joblib')
 
 @pytest.fixture
 def raw():
-    with open('stream_sessions.csv', newline='', encoding='utf-8') as source:
+    with open('data/stream_sessions.csv', newline='', encoding='utf-8') as source:
         return next(csv.DictReader(source))
 
 

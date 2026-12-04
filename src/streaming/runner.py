@@ -89,7 +89,7 @@ def _write_summary(directory, summary):
     temporary.replace(directory / 'summary.json')
 
 
-def run(input_path='stream_sessions.csv', model_path='models/suspicious_sessions.joblib',
+def run(input_path='data/stream_sessions.csv', model_path='models/suspicious_sessions.joblib',
         output_dir='output/stream', rate=100.0, queue_size=128, stop_event=None):
     """Replay once. A supplied stop event supports graceful programmatic shutdown."""
     if not math.isfinite(rate) or rate < 0 or queue_size < 1:

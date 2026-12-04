@@ -12,5 +12,5 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 COPY src ./src
 COPY tests ./tests
 COPY models ./models
-COPY stream_sessions.csv sessions_train.csv ./
+COPY data/sessions_train.csv data/stream_sessions.csv ./data/
 CMD ["python", "-m", "src.streaming"]

@@ -6,7 +6,7 @@ import pandas as pd
 from .pipeline_builder import RAW, NUMERIC, CATEGORICAL, NOISE
 
 
-def load_training_data(data_path: str | Path = '.') -> pd.DataFrame:
+def load_training_data(data_path: str | Path = 'data') -> pd.DataFrame:
     """Load the labelled CSV, validate its schema, and log missingness."""
     path = Path(data_path)
     if path.is_dir():

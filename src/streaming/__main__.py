@@ -7,7 +7,7 @@ import sys
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description='Replay CSV sessions through the committed model')
-    for option, default in [('input', 'stream_sessions.csv'),
+    for option, default in [('input', 'data/stream_sessions.csv'),
                             ('model', 'models/suspicious_sessions.joblib'),
                             ('output-dir', 'output/stream'), ('rate', '100'), ('queue-size', '128')]:
         parser.add_argument('--' + option, default=os.getenv('STREAM_' + option.upper().replace('-', '_'),

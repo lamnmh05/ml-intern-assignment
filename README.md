@@ -2,6 +2,8 @@
 
 A logistic regression baseline served by a bounded CSV replay pipeline. The repository includes the fitted model, its preprocessing, and a reproducible environment. Running the stream does **not** retrain anything.
 
+Input datasets are versioned under `data/`: `sessions_train.csv` for training and `stream_sessions.csv` for replay. All default commands use these locations; no copies at the repository root are needed.
+
 ## How to run
 
 ### Docker (recommended)
@@ -60,7 +62,7 @@ CLI arguments override environment variables, then defaults. Relative paths reso
 
 | CLI option | Environment variable | Default |
 |---|---|---|
-| `--input` | `STREAM_INPUT` | `stream_sessions.csv` |
+| `--input` | `STREAM_INPUT` | `data/stream_sessions.csv` |
 | `--model` | `STREAM_MODEL` | `models/suspicious_sessions.joblib` |
 | `--output-dir` | `STREAM_OUTPUT_DIR` | `output/stream` |
 | `--rate` | `STREAM_RATE` | `100` records/second; `0` removes pacing |
@@ -160,7 +162,7 @@ Precision/recall/F1 use threshold 0.5; ranking metrics use continuous scores. â€
 
 **Least confidence:** generalization to new account populations. Label concentration creates different fold prevalences and high metric variation; AP 0.5888 is a rough baseline expectation, not a performance promise. Synthetic data and no temporal holdout leave generator effects and future drift unmeasured. UA aliases, sensor aggregation and the noise rule add uncertainty. More tuning cannot establish real-world validity. The unlabelled stream supports correctness/latency checks, not a fresh quality estimate.
 
-Optional training: `make train`. Defaults are `DATA_PATH=.` (directory or CSV path), `MODEL_PATH=models`, `OUTPUT_PATH=output`; CLI options `--data-path`, `--model-path`, `--output-path`, `--seed` override defaults/environment. Reports include fold metrics, noise analysis, coefficients, training-sample predictions and timings; training examples are not independent evaluation.
+Optional training: `make train`. Defaults are `DATA_PATH=data` (directory or CSV path), `MODEL_PATH=models`, `OUTPUT_PATH=output`; CLI options `--data-path`, `--model-path`, `--output-path`, `--seed` override defaults/environment. Reports include fold metrics, noise analysis, coefficients, training-sample predictions and timings; training examples are not independent evaluation.
 
 ## Scaling and production gaps
 

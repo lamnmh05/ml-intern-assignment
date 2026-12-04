@@ -84,7 +84,7 @@ def evaluate(y, scores):
 
 
 @threadpool_limits.wrap(limits=1)
-def train(data_path='.', model_path='models', output_path='output', seed=42):
+def train(data_path='data', model_path='models', output_path='output', seed=42):
     """Evaluate untouched accounts, refit, and serialize the complete pipeline."""
     started = time.perf_counter()
     random.seed(seed)
@@ -167,7 +167,7 @@ def train(data_path='.', model_path='models', output_path='output', seed=42):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--data-path', default=os.getenv('DATA_PATH', '.'))
+    parser.add_argument('--data-path', default=os.getenv('DATA_PATH', 'data'))
     parser.add_argument('--model-path', default=os.getenv('MODEL_PATH', 'models'))
     parser.add_argument('--output-path', default=os.getenv('OUTPUT_PATH', 'output'))
     parser.add_argument('--seed', type=int, default=42)

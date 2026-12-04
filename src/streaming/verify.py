@@ -12,7 +12,7 @@ from .__main__ import parse_args
 from .runner import run
 
 
-def verify(input_path='stream_sessions.csv', model_path='models/suspicious_sessions.joblib',
+def verify(input_path='data/stream_sessions.csv', model_path='models/suspicious_sessions.joblib',
            output_dir='output/verification'):
     before = hashlib.sha256(Path(model_path).read_bytes()).hexdigest()
     directory, summary = run(input_path, model_path, output_dir, rate=0)
