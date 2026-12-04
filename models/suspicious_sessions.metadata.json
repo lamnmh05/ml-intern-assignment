@@ -1,0 +1,108 @@
+{
+  "model_name": "suspicious_sessions",
+  "training_date": "2026-12-04T18:20:19.222487+00:00",
+  "python_version": "3.11.15",
+  "library_versions": {
+    "pandas": "2.1.4",
+    "numpy": "1.26.0",
+    "scikit-learn": "1.3.2",
+    "joblib": "1.3.2",
+    "hypothesis": "6.88.0"
+  },
+  "random_seed": 42,
+  "training_samples": 15368,
+  "positive_samples": 646,
+  "negative_samples": 14722,
+  "cv_strategy": "GroupKFold",
+  "cv_splits": 5,
+  "cv_groups_key": "account_id",
+  "evaluation_metrics": {
+    "precision": {
+      "mean": 0.3818380229891277,
+      "std": 0.29858099512669334
+    },
+    "recall": {
+      "mean": 0.6779997203198004,
+      "std": 0.3401691612323395
+    },
+    "f1": {
+      "mean": 0.4672857058589761,
+      "std": 0.3445231821519308
+    },
+    "roc_auc": {
+      "mean": 0.9316204070516477,
+      "std": 0.08045672277494251
+    },
+    "pr_auc": {
+      "mean": 0.5887741383123918,
+      "std": 0.4325795415999022
+    }
+  },
+  "pr_auc_definition": "average_precision_score",
+  "classification_threshold": 0.5,
+  "pipeline_steps": [
+    "features",
+    "classifier"
+  ],
+  "features_included": [
+    "timestamp__hour_of_day",
+    "timestamp__day_of_week",
+    "timestamp__is_weekend",
+    "timestamp__day_of_month",
+    "timestamp__unix_epoch_days",
+    "sensors__sensor_count",
+    "sensors__mean_of_means",
+    "sensors__mean_of_stds",
+    "sensors__stdev_of_means",
+    "sensors__max_std",
+    "sensors__min_std",
+    "sensors__has_accelerometer",
+    "sensors__has_gyroscope",
+    "sensors__has_gps",
+    "sensors__has_compass",
+    "permissions__permission_count",
+    "permissions__has_location",
+    "permissions__has_sms",
+    "permissions__has_contacts",
+    "permissions__has_camera",
+    "permissions__has_microphone",
+    "permissions__has_storage_read",
+    "permissions__has_phone_state",
+    "permissions__dangerous_permission_count",
+    "ua__app_version_major",
+    "ua__app_version_minor",
+    "ua__build_channel_code",
+    "ua__os_family_code",
+    "numeric__handshake_ms",
+    "numeric__retry_count",
+    "numeric__sensor_consistency",
+    "numeric__session_duration_s",
+    "numeric__scan_duration_ms",
+    "numeric__visible_network_count",
+    "numeric__battery_level",
+    "numeric__storage_free_ratio",
+    "numeric__ram_used_ratio",
+    "numeric__process_count",
+    "numeric__step_ratio",
+    "numeric__hour_of_day",
+    "numeric__noise_a",
+    "categorical__connection_type_cellular",
+    "categorical__connection_type_ethernet",
+    "categorical__connection_type_unknown",
+    "categorical__connection_type_wifi",
+    "categorical__os_family_os_a",
+    "categorical__os_family_os_b",
+    "categorical__os_family_os_c",
+    "categorical__app_build_channel_beta",
+    "categorical__app_build_channel_internal",
+    "categorical__app_build_channel_stable"
+  ],
+  "feature_count": 51,
+  "features_excluded": [
+    "noise_b",
+    "noise_c"
+  ],
+  "artifact_size_mb": 0.009589195251464844,
+  "training_script": "src/training/train.py",
+  "git_commit": "b67234030ca4e7abe02ea88154511b593232ab52"
+}
